@@ -1,0 +1,23 @@
+database password = a497I4hh6uKPLoub
+a497I4hh6uKPLoub
+
+supabase API key= sb_secret_AGe2dEDATvhD7tyDbMcVYw_rpvNJr5s
+Gemini 3 Pro API key= AIzaSyAgb4zj8S3BnEUT_EmMc12s0tg3vJto3QM
+AIzaSyAgb4zj8S3BnEUT_EmMc12s0tg3vJto3QM
+223678283589
+
+curl "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-latest:generateContent" \
+  -H 'Content-Type: application/json' \
+  -H 'X-goog-api-key: AIzaSyAgb4zj8S3BnEUT_EmMc12s0tg3vJto3QM' \
+  -X POST \
+  -d '{
+    "contents": [
+      {
+        "parts": [
+          {
+            "text": "Explain how AI works in a few words"
+          }
+        ]
+      }
+    ]
+  }'

@@ -1,98 +1,151 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
+import { useState, useEffect, useCallback } from 'react';
+import { StyleSheet, ActivityIndicator, View } from 'react-native';
+import { useFocusEffect } from 'expo-router';
 
-import { HelloWave } from '@/components/hello-wave';
-import ParallaxScrollView from '@/components/parallax-scroll-view';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
-import { Link } from 'expo-router';
+import ParallaxScrollView from '@/components/parallax-scroll-view';
+import { Button } from '@/components/ui/Button';
+import { getDB } from '@/utils/db';
+import { generateAndSavePlan, UserProfile } from '@/services/planGenerator';
 
 export default function HomeScreen() {
+  const [profile, setProfile] = useState<UserProfile | null>(null);
+  const [activePlan, setActivePlan] = useState<any | null>(null);
+  const [sessions, setSessions] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [generating, setGenerating] = useState(false);
+
+  const loadData = async () => {
+    try {
+      setLoading(true);
+      const db = await getDB();
+      
+      const userProfile = await db.getFirstAsync<UserProfile>('SELECT * FROM UserProfile WHERE id = 1');
+      setProfile(userProfile || null);
+      
+      const plan = await db.getFirstAsync<any>('SELECT * FROM WorkoutPlans WHERE active = 1 ORDER BY created_at DESC LIMIT 1');
+      setActivePlan(plan || null);
+      
+      if (plan) {
+        const planSessions = await db.getAllAsync<any>('SELECT * FROM WorkoutSessions WHERE plan_id = ? ORDER BY day_number ASC', [plan.id]);
+        setSessions(planSessions);
+      }
+    } catch (error) {
+      console.error('Error loading dashboard data:', error);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useFocusEffect(
+    useCallback(() => {
+      loadData();
+    }, [])
+  );
+
+  const handleGeneratePlan = async () => {
+    if (!profile) return;
+    setGenerating(true);
+    try {
+      await generateAndSavePlan(profile);
+      await loadData();
+    } catch (error) {
+      console.error('Failed to generate plan:', error);
+    } finally {
+      setGenerating(false);
+    }
+  };
+
+  if (loading) {
+    return (
+      <ThemedView style={styles.centerContainer}>
+        <ActivityIndicator size="large" />
+      </ThemedView>
+    );
+  }
+
   return (
     <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
+      headerBackgroundColor={{ light: '#111111', dark: '#000000' }}
       headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
+        <ThemedView style={styles.headerSpacer} />
       }>
+      
       <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
+        <ThemedText type="title">DinnoFit Dashboard</ThemedText>
       </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
-          <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-          </Link.Trigger>
-          <Link.Preview />
-          <Link.Menu>
-            <Link.MenuAction title="Action" icon="cube" onPress={() => alert('Action pressed')} />
-            <Link.MenuAction
-              title="Share"
-              icon="square.and.arrow.up"
-              onPress={() => alert('Share pressed')}
-            />
-            <Link.Menu title="More" icon="ellipsis">
-              <Link.MenuAction
-                title="Delete"
-                icon="trash"
-                destructive
-                onPress={() => alert('Delete pressed')}
+      
+      {!activePlan ? (
+        <ThemedView style={styles.card}>
+          <ThemedText type="subtitle">No Active Routine</ThemedText>
+          {profile ? (
+            <View style={styles.content}>
+              <ThemedText>We have your biometrics.</ThemedText>
+              <ThemedText>Goal: {profile.fitnessGoal}</ThemedText>
+              <ThemedText>Frequency: {profile.workoutFrequency}x / week</ThemedText>
+              <Button 
+                title={generating ? "Generating..." : "Generate AI Routine"} 
+                onPress={handleGeneratePlan} 
+                disabled={generating}
+                style={styles.button}
               />
-            </Link.Menu>
-          </Link.Menu>
-        </Link>
+            </View>
+          ) : (
+            <ThemedText>Please complete onboarding to generate a routine.</ThemedText>
+          )}
+        </ThemedView>
+      ) : (
+        <ThemedView style={styles.card}>
+          <ThemedText type="subtitle">Current Routine Active</ThemedText>
+          <ThemedText>Split: {activePlan.split_type}</ThemedText>
+          
+          <View style={styles.sessionsContainer}>
+            <ThemedText type="defaultSemiBold">Upcoming Sessions:</ThemedText>
+            {sessions.map((session, i) => (
+              <ThemedView key={session.id} style={styles.sessionItem}>
+                <ThemedText>Day {session.day_number}: {session.name}</ThemedText>
+              </ThemedView>
+            ))}
+          </View>
+        </ThemedView>
+      )}
 
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
     </ParallaxScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  titleContainer: {
-    flexDirection: 'row',
+  centerContainer: {
+    flex: 1,
+    justifyContent: 'center',
     alignItems: 'center',
+  },
+  headerSpacer: {
+    height: 100,
+  },
+  titleContainer: {
+    marginBottom: 20,
+  },
+  card: {
+    padding: 20,
+    borderRadius: 12,
+    backgroundColor: 'rgba(255,255,255,0.05)',
+  },
+  content: {
+    marginTop: 10,
     gap: 8,
   },
-  stepContainer: {
+  button: {
+    marginTop: 20,
+  },
+  sessionsContainer: {
+    marginTop: 20,
     gap: 8,
-    marginBottom: 8,
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
-    position: 'absolute',
-  },
+  sessionItem: {
+    padding: 10,
+    borderRadius: 8,
+    backgroundColor: 'rgba(255,255,255,0.1)',
+  }
 });

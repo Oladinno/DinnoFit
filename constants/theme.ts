@@ -1,53 +1,86 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
- */
+export const colors = {
+  primary: '#abd600', // Electric Lime
+  primaryDark: '#c3f400',
+  primaryDim: '#abd600', // primary-fixed-dim
+  onPrimary: '#283500',
+  secondary: '#00dbe9', // Cyan
+  secondaryDark: '#7df4ff',
+  onSecondary: '#00363a',
+  background: '#0A0A0A', // Deep charcoal
+  surface: '#1A1A1A', // Level 1 Card
+  surfaceHighlight: '#2C2C2E', // Level 2, Borders
+  text: '#e3e2e7', // on-surface
+  textMuted: '#c4c9ac', // on-surface-variant
+  error: '#ffb4ab',
+};
 
-import { Platform } from 'react-native';
+export const spacing = {
+  xs: 4,
+  sm: 8,
+  md: 16,
+  lg: 24,
+  xl: 40,
+  gutter: 16,
+  marginMobile: 20,
+};
 
-const tintColorLight = '#0a7ea4';
-const tintColorDark = '#fff';
+export const borderRadius = {
+  sm: 2,
+  md: 4, // 0.25rem
+  lg: 8, // 0.5rem
+  xl: 12,
+  full: 9999,
+};
 
+export const shadows = {
+  level1: {
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 2,
+  },
+  level2: {
+    shadowColor: colors.primary, // glowing effect
+    shadowOffset: { width: 0, height: 4 },
+    shadowOpacity: 0.15,
+    shadowRadius: 12,
+    elevation: 4,
+  },
+};
+
+export const theme = {
+  colors,
+  spacing,
+  borderRadius,
+  shadows,
+};
+
+// Required by default Expo components and hooks
 export const Colors = {
   light: {
     text: '#11181C',
     background: '#fff',
-    tint: tintColorLight,
+    tint: colors.primary,
     icon: '#687076',
     tabIconDefault: '#687076',
-    tabIconSelected: tintColorLight,
+    tabIconSelected: colors.primary,
   },
   dark: {
-    text: '#ECEDEE',
-    background: '#151718',
-    tint: tintColorDark,
+    text: colors.text,
+    background: colors.background,
+    tint: colors.primary,
     icon: '#9BA1A6',
     tabIconDefault: '#9BA1A6',
-    tabIconSelected: tintColorDark,
+    tabIconSelected: colors.primary,
   },
 };
 
-export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: 'system-ui',
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: 'ui-serif',
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: 'ui-rounded',
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: 'ui-monospace',
-  },
-  default: {
-    sans: 'normal',
-    serif: 'serif',
-    rounded: 'normal',
-    mono: 'monospace',
-  },
-  web: {
-    sans: "system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif",
-    serif: "Georgia, 'Times New Roman', serif",
-    rounded: "'SF Pro Rounded', 'Hiragino Maru Gothic ProN', Meiryo, 'MS PGothic', sans-serif",
-    mono: "SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace",
-  },
-});
+export const Fonts = {
+  regular: 'Inter-Regular',
+  bold: 'Inter-Bold',
+  rounded: 'Lexend-Bold',
+  extraBold: 'Lexend-ExtraBold',
+  mono: 'SpaceGrotesk-Bold',
+  semiBold: 'SpaceGrotesk-SemiBold',
+};
